@@ -65,7 +65,7 @@ O site simulado é gerado localmente e contém links repetidos e ciclos. A demon
 
 ## Reproduzir a avaliação
 
-O conjunto fornecido foi medido em um Apple M5 com 10 CPUs lógicas e Apple Clang 21. Em cada um dos dois computadores adicionais exigidos, com contagens de CPUs lógicas diferentes entre si e da primeira máquina, compile localmente com `make`. Use Python 3.8 ou superior e execute o comando abaixo substituindo o modelo, a contagem e o nome do arquivo pelos valores reais. Consulte `lscpu` no Linux ou `sysctl -n machdep.cpu.brand_string hw.logicalcpu` no macOS.
+O conjunto fornecido reúne 825 medições em três computadores: Acer Aspire A315-23G (Ryzen 7 3700U, 8 CPUs lógicas), Apple M5 (10) e Intel Core i5-12500H (16). As coletas do Acer e do Intel usaram WSL2 e a do M5 usou macOS. Para medir em outra máquina, compile localmente com `make`. Use Python 3.8 ou superior e execute o comando abaixo substituindo o modelo, a contagem e o nome do arquivo pelos valores reais. Consulte `lscpu` no Linux ou `sysctl -n machdep.cpu.brand_string hw.logicalcpu` no macOS.
 
 ```sh
 python3 scripts/medir.py resultados/maquina-2.csv --maquina "Modelo do segundo computador" --cpus 8
