@@ -1,19 +1,42 @@
-\documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage{booktabs,pgfplots}
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{amssymb}
+\usepackage{float}
+\usepackage{pgfplots}
 \pgfplotsset{compat=1.17}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{0.55em}
+\setlength{\tabcolsep}{4pt}
+
+\sloppy
+
+% Ajuste de espaçamento entre títulos (o sbc-template deixa \subsection com afterskip quase zero)
+\titlespacing*{\subsection}{0pt}{2.0ex plus 0.6ex minus 0.2ex}{2.0ex plus 0.2ex}
+\titlespacing*{\subsubsection}{0pt}{1.6ex plus 0.5ex minus 0.2ex}{1.0ex plus 0.2ex}
+
+\title{Relatório do Trabalho Prático 2 de Sistemas Operacionais}
+
+\author{Guilherme da Silva Pereira, Luiggy Augusto Lima Alves,\\Vithor Júnior da Encarnação Vitório}
+
+\address{Instituto de Computação -- Universidade Federal do Amazonas (UFAM)\\
+Av. Rodrigo Octávio 6200, Coroado I -- CEP 69080-900 -- Manaus -- AM -- Brasil
+\email{\{pereira.guilherme, luiggy.alves, vithor.vitorio\}@icomp.ufam.edu.br}
+}
+
 \begin{document}
-\begin{center}
-{\Large\bfseries Programação com threads}\\[4pt]
-Universidade Federal do Amazonas · Instituto de Computação\\
-Sistemas Operacionais · Trabalho Prático 2 · 2026/2\\
-Professor João Marcos Bastos Cavalcanti\\[4pt]
-\textbf{Equipe}\\
-Identificação dos integrantes pendente.
-\end{center}
-\section*{Objetivo e desenho do experimento}
+
+\maketitle
+
+\section{Objetivo e desenho do experimento}
+Este relatório apresenta os experimentos do semestre 2026/2, sob orientação do professor João Marcos Bastos Cavalcanti.
+
 Quanto trabalho uma thread precisa receber para que sua criação compense? A primeira questão investiga essa pergunta com um produto escalar, no qual cada elemento requer duas leituras e uma multiplicação. A segunda aumenta a quantidade de cálculo por entrada ao multiplicar matrizes. A terceira muda a natureza do problema: enquanto uma página aguarda o download simulado, outra pode avançar em paralelo.
 
 \begin{center}\small
@@ -34,7 +57,7 @@ Cada par de executáveis usa a mesma entrada determinística e o mesmo núcleo d
 As próximas seções comparam as máquinas por questão. As tabelas detalhadas ao final permitem consultar cada tamanho de entrada e cada contagem de threads. Nos gráficos das questões 1 e 2, ambos os eixos são logarítmicos: distâncias iguais representam fatores iguais. A curva mais baixa corresponde à versão mais rápida naquele tamanho.
 
 \clearpage
-\section*{Questão 1 — Produto escalar}
+\section{Questão 1 --- Produto escalar}
 A avaliação reúne 825 amostras de 3 computadores. Cada máquina executou a versão sequencial e as versões com 1, 2, 4 e 8 threads.
 
 O programa divide os índices em trechos contíguos. Cada trabalhador lê os dois vetores, acumula uma soma local e grava uma única parcela. O coordenador soma as parcelas após as junções. Para um vetor curto, o custo de criar os trabalhadores pode exceder o tempo de percorrer todo o vetor. À medida que a entrada cresce, há mais produtos por thread, mas todas continuam a disputar o acesso à memória.
@@ -58,7 +81,7 @@ Esta tabela identifica a primeira entrada da amostra em que alguma versão paral
 \par\textbf{Comparação.} Na maior entrada com oito threads, o menor tempo mediano ocorreu no Apple M5. A maior aceleração em relação ao próprio sequencial ocorreu no Intel Core i5-12500H.
 Nesse último caso, dividir 6,299 ms por 3,861 ms dá 1,63$\times$. O primeiro resultado identifica quem terminou antes; o segundo quantifica a economia em relação ao ponto de partida de cada máquina.
 \clearpage
-\section*{Questão 2 — Multiplicação de matrizes}
+\section{Questão 2 --- Multiplicação de matrizes}
 Cada trabalhador recebe linhas exclusivas de $C$ e calcula os produtos correspondentes de $A$ e $B$. A ordem dos laços $i,k,j$ permite percorrer linhas contíguas de $B$ e $C$ e reutilizar o mesmo elemento de $A$. Dobrar a ordem multiplica por oito o número de produtos. Isso dá a cada thread mais trabalho para amortizar a criação e a junção, sem exigir travas para escrever nas células de saída.
 \begin{center}\small
 Maior entrada ($n=768$). Tempos medianos em ms.
@@ -80,7 +103,7 @@ Esta tabela identifica a primeira entrada da amostra em que alguma versão paral
 \par\textbf{Comparação.} Na maior entrada com oito threads, o menor tempo mediano ocorreu no Apple M5. A maior aceleração em relação ao próprio sequencial ocorreu no Apple M5.
 Ao dobrar a equipe de quatro para oito threads, a redução do tempo foi de 3,0\% no Acer Aspire A315-23G, 29,7\% no Apple M5, 35,5\% no Intel Core i5-12500H. A divisão por linhas foi a mesma nas três máquinas. Diferenças de cache, memória e escalonamento são explicações possíveis; a coleta mediu apenas o tempo decorrido.
 \clearpage
-\section*{Questão 3 — Web crawler}
+\section{Questão 3 --- Web crawler}
 O crawler parte de \texttt{/p/0} e percorre o site em largura. Um contador atômico distribui as páginas da camada atual. Após as junções, o coordenador reúne os links e marca os destinos recém-descobertos. Links repetidos e retornos à raiz não geram uma segunda visita. Na demonstração interativa, o comando \texttt{iniciar} mostra o instante e o trabalhador de cada início e fim de download. Dois inícios antes do primeiro término tornam visível a sobreposição.
 \begin{center}\small
 Maior entrada ($n=63$). Tempos medianos em ms.
@@ -95,7 +118,7 @@ $S_8$ compara oito threads ao sequencial. A última coluna mede o ganho adiciona
 \par\textbf{Comparação.} Na maior entrada com oito threads, o menor tempo mediano ocorreu no Intel Core i5-12500H. A maior aceleração em relação ao próprio sequencial ocorreu no Apple M5.
 Os downloads simulados liberam a CPU durante a espera. Assim, uma aceleração alta nessa tarefa mede sobretudo quantas esperas podem ocorrer ao mesmo tempo.
 \clearpage
-\section*{Variação entre rodadas e conclusões}
+\section{Variação entre rodadas e conclusões}
 A tabela abaixo mostra as cinco rodadas da maior entrada de cada tarefa com oito threads por meio de três estatísticas. O mínimo e o máximo delimitam a variação observada; a mediana é o valor usado nas comparações.
 \begin{center}\small\begin{tabular}{llrrr}\toprule
 Tarefa & Máquina & Mínimo (ms) & Mediana (ms) & Máximo (ms) \\\midrule
@@ -109,14 +132,15 @@ Crawler & Acer Aspire A315-23G & 37,497 & 38,298 & 42,188 \\
 Crawler & Apple M5 & 37,102 & 38,229 & 38,408 \\
 Crawler & Intel Core i5-12500H & 32,922 & 34,821 & 37,556 \\
 \bottomrule\end{tabular}\end{center}
-Quando duas medianas são próximas, a amplitude das rodadas ajuda a avaliar a diferença. O intervalo mínimo–máximo descreve exclusivamente as cinco execuções observadas. Determinar a significância de diferenças pequenas exigiria mais repetições e controle das condições de execução.
+Quando duas medianas são próximas, a amplitude das rodadas ajuda a avaliar a diferença. O intervalo mínimo--máximo descreve exclusivamente as cinco execuções observadas. Determinar a significância de diferenças pequenas exigiria mais repetições e controle das condições de execução.
 No crawler, as medianas do Apple M5 e do Acer Aspire A315-23G (AMD Ryzen 7 3700U) diferem em 0,069 ms, e os intervalos observados se sobrepõem. Por isso, a ordem das medianas merece cautela ao comparar essas máquinas.
 \par\textbf{Conclusão.} O produto escalar oferece pouco cálculo por elemento: nos vetores curtos, a execução direta termina antes de o custo de distribuir o trabalho se pagar. Nas matrizes grandes, o crescimento cúbico da carga torna a divisão por linhas mais vantajosa. No crawler, a vantagem vem de atender outras páginas durante a espera; a própria largura de cada nível limita o paralelismo disponível.
 \par As contagens de CPUs lógicas descrevem os recursos disponíveis. O experimento limita o programa a oito trabalhadores em todas as máquinas, inclusive nas que têm mais CPUs lógicas. Os CSVs identificam macOS no M5 e Linux via WSL2 no Acer e no Intel. A comparação entre máquinas reúne, portanto, diferenças de hardware e ambiente. Isolar a contribuição de cada fator exigiria controlá-los em novas coletas.
 \par\textbf{Dados detalhados.} As páginas seguintes mostram as medianas e as acelerações para todas as configurações, inclusive aquelas em que criar mais trabalhadores aumentou o tempo.
 \clearpage
-\section*{Questão 1 — Produto escalar}
-Apple M5 · 10 CPUs lógicas
+\section{Resultados detalhados por máquina}
+\subsection{Questão 1 --- Produto escalar}
+Apple M5, 10 CPUs lógicas
 \par\small macOS-27.2.1-arm64-arm-64bit-Mach-O\normalsize
 \begin{center}\begin{tikzpicture}
 \begin{loglogaxis}[width=.88\linewidth,height=6cm,grid=major,xlabel={Tamanho da entrada ($n$)},ylabel={Mediana (ms)},legend pos=north west]
@@ -145,8 +169,8 @@ $n$ & Sequencial & 1 thread & 2 threads & 4 threads & 8 threads \\\midrule
 \bottomrule\end{tabular}\end{center}
 Para $n = 10000000$, a melhor configuração paralela usou 8 threads, com aceleração de 1,21$\times$. Em vetores curtos há poucas multiplicações para amortizar a criação das threads. Nos maiores, todos os trabalhadores precisam ler dois vetores, o que pode limitar o ganho pela largura de banda de memória.
 \clearpage
-\section*{Questão 2 — Multiplicação de matrizes}
-Apple M5 · 10 CPUs lógicas
+\subsection{Questão 2 --- Multiplicação de matrizes}
+Apple M5, 10 CPUs lógicas
 \par\small macOS-27.2.1-arm64-arm-64bit-Mach-O\normalsize
 \begin{center}\begin{tikzpicture}
 \begin{loglogaxis}[width=.88\linewidth,height=6cm,grid=major,xlabel={Tamanho da entrada ($n$)},ylabel={Mediana (ms)},legend pos=north west]
@@ -175,8 +199,8 @@ $n$ & Sequencial & 1 thread & 2 threads & 4 threads & 8 threads \\\midrule
 \bottomrule\end{tabular}\end{center}
 Para $n = 768$, a melhor configuração paralela usou 8 threads, com aceleração de 4,93$\times$. Dobrar a ordem multiplica por oito o número de produtos. A maior carga por trabalhador ajuda a amortizar a criação das threads nas entradas grandes.
 \clearpage
-\section*{Questão 3 — Web crawler}
-Apple M5 · 10 CPUs lógicas
+\subsection{Questão 3 --- Web crawler}
+Apple M5, 10 CPUs lógicas
 \par\small macOS-27.2.1-arm64-arm-64bit-Mach-O\normalsize
 \begin{center}
 Tempo mediano (ms)
@@ -192,8 +216,8 @@ $n$ & Sequencial & 1 thread & 2 threads & 4 threads & 8 threads \\\midrule
 \bottomrule\end{tabular}\end{center}
 Para $n = 63$, a melhor configuração paralela usou 8 threads, com aceleração de 6,11$\times$. Enquanto um trabalhador espera o download simulado, outros podem esperar por páginas diferentes. A aceleração mede a sobreposição dessas esperas e inclui o custo de criar trabalhadores a cada nível.
 \clearpage
-\section*{Questão 1 — Produto escalar}
-Acer Aspire A315-23G (AMD Ryzen 7 3700U) · 8 CPUs lógicas
+\subsection{Questão 1 --- Produto escalar}
+Acer Aspire A315-23G (AMD Ryzen 7 3700U), 8 CPUs lógicas
 \par\small Linux-6.18.33.2-microsoft-standard-WSL2-x86\_64-with-glibc2.43\normalsize
 \begin{center}\begin{tikzpicture}
 \begin{loglogaxis}[width=.88\linewidth,height=6cm,grid=major,xlabel={Tamanho da entrada ($n$)},ylabel={Mediana (ms)},legend pos=north west]
@@ -222,8 +246,8 @@ $n$ & Sequencial & 1 thread & 2 threads & 4 threads & 8 threads \\\midrule
 \bottomrule\end{tabular}\end{center}
 Para $n = 10000000$, a melhor configuração paralela usou 8 threads, com aceleração de 1,55$\times$. Em vetores curtos há poucas multiplicações para amortizar a criação das threads. Nos maiores, todos os trabalhadores precisam ler dois vetores, o que pode limitar o ganho pela largura de banda de memória.
 \clearpage
-\section*{Questão 2 — Multiplicação de matrizes}
-Acer Aspire A315-23G (AMD Ryzen 7 3700U) · 8 CPUs lógicas
+\subsection{Questão 2 --- Multiplicação de matrizes}
+Acer Aspire A315-23G (AMD Ryzen 7 3700U), 8 CPUs lógicas
 \par\small Linux-6.18.33.2-microsoft-standard-WSL2-x86\_64-with-glibc2.43\normalsize
 \begin{center}\begin{tikzpicture}
 \begin{loglogaxis}[width=.88\linewidth,height=6cm,grid=major,xlabel={Tamanho da entrada ($n$)},ylabel={Mediana (ms)},legend pos=north west]
@@ -252,8 +276,8 @@ $n$ & Sequencial & 1 thread & 2 threads & 4 threads & 8 threads \\\midrule
 \bottomrule\end{tabular}\end{center}
 Para $n = 768$, a melhor configuração paralela usou 8 threads, com aceleração de 2,53$\times$. Dobrar a ordem multiplica por oito o número de produtos. A maior carga por trabalhador ajuda a amortizar a criação das threads nas entradas grandes.
 \clearpage
-\section*{Questão 3 — Web crawler}
-Acer Aspire A315-23G (AMD Ryzen 7 3700U) · 8 CPUs lógicas
+\subsection{Questão 3 --- Web crawler}
+Acer Aspire A315-23G (AMD Ryzen 7 3700U), 8 CPUs lógicas
 \par\small Linux-6.18.33.2-microsoft-standard-WSL2-x86\_64-with-glibc2.43\normalsize
 \begin{center}
 Tempo mediano (ms)
@@ -269,8 +293,8 @@ $n$ & Sequencial & 1 thread & 2 threads & 4 threads & 8 threads \\\midrule
 \bottomrule\end{tabular}\end{center}
 Para $n = 63$, a melhor configuração paralela usou 8 threads, com aceleração de 5,25$\times$. Enquanto um trabalhador espera o download simulado, outros podem esperar por páginas diferentes. A aceleração mede a sobreposição dessas esperas e inclui o custo de criar trabalhadores a cada nível.
 \clearpage
-\section*{Questão 1 — Produto escalar}
-Intel Core i5-12500H · 16 CPUs lógicas
+\subsection{Questão 1 --- Produto escalar}
+Intel Core i5-12500H, 16 CPUs lógicas
 \par\small Linux-6.6.114.1-microsoft-standard-WSL2-x86\_64-with-glibc2.43\normalsize
 \begin{center}\begin{tikzpicture}
 \begin{loglogaxis}[width=.88\linewidth,height=6cm,grid=major,xlabel={Tamanho da entrada ($n$)},ylabel={Mediana (ms)},legend pos=north west]
@@ -299,8 +323,8 @@ $n$ & Sequencial & 1 thread & 2 threads & 4 threads & 8 threads \\\midrule
 \bottomrule\end{tabular}\end{center}
 Para $n = 10000000$, a melhor configuração paralela usou 8 threads, com aceleração de 1,63$\times$. Em vetores curtos há poucas multiplicações para amortizar a criação das threads. Nos maiores, todos os trabalhadores precisam ler dois vetores, o que pode limitar o ganho pela largura de banda de memória.
 \clearpage
-\section*{Questão 2 — Multiplicação de matrizes}
-Intel Core i5-12500H · 16 CPUs lógicas
+\subsection{Questão 2 --- Multiplicação de matrizes}
+Intel Core i5-12500H, 16 CPUs lógicas
 \par\small Linux-6.6.114.1-microsoft-standard-WSL2-x86\_64-with-glibc2.43\normalsize
 \begin{center}\begin{tikzpicture}
 \begin{loglogaxis}[width=.88\linewidth,height=6cm,grid=major,xlabel={Tamanho da entrada ($n$)},ylabel={Mediana (ms)},legend pos=north west]
@@ -329,8 +353,8 @@ $n$ & Sequencial & 1 thread & 2 threads & 4 threads & 8 threads \\\midrule
 \bottomrule\end{tabular}\end{center}
 Para $n = 768$, a melhor configuração paralela usou 8 threads, com aceleração de 4,32$\times$. Dobrar a ordem multiplica por oito o número de produtos. A maior carga por trabalhador ajuda a amortizar a criação das threads nas entradas grandes.
 \clearpage
-\section*{Questão 3 — Web crawler}
-Intel Core i5-12500H · 16 CPUs lógicas
+\subsection{Questão 3 --- Web crawler}
+Intel Core i5-12500H, 16 CPUs lógicas
 \par\small Linux-6.6.114.1-microsoft-standard-WSL2-x86\_64-with-glibc2.43\normalsize
 \begin{center}
 Tempo mediano (ms)
@@ -346,7 +370,7 @@ $n$ & Sequencial & 1 thread & 2 threads & 4 threads & 8 threads \\\midrule
 \bottomrule\end{tabular}\end{center}
 Para $n = 63$, a melhor configuração paralela usou 8 threads, com aceleração de 5,74$\times$. Enquanto um trabalhador espera o download simulado, outros podem esperar por páginas diferentes. A aceleração mede a sobreposição dessas esperas e inclui o custo de criar trabalhadores a cada nível.
 
-\section*{Fontes}
+\section{Fontes}
 Enunciado \texttt{SO\_TP2\_2026-2.pdf}, UFAM/IComp, fornecido pela equipe
 (requisitos, sugestão de aplicação e definição de aceleração). OpenAI Codex (IA), utilizado
 na implementação, na automatização dos experimentos e na redação. Tempos provenientes das

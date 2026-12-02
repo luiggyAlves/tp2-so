@@ -1,19 +1,42 @@
-\documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage{booktabs,pgfplots}
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{amssymb}
+\usepackage{float}
+\usepackage{pgfplots}
 \pgfplotsset{compat=1.17}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{0.55em}
+\setlength{\tabcolsep}{4pt}
+
+\sloppy
+
+% Ajuste de espaçamento entre títulos (o sbc-template deixa \subsection com afterskip quase zero)
+\titlespacing*{\subsection}{0pt}{2.0ex plus 0.6ex minus 0.2ex}{2.0ex plus 0.2ex}
+\titlespacing*{\subsubsection}{0pt}{1.6ex plus 0.5ex minus 0.2ex}{1.0ex plus 0.2ex}
+
+\title{Relatório do Trabalho Prático 2 de Sistemas Operacionais}
+
+\author{@@EQUIPE@@}
+
+\address{Instituto de Computação -- Universidade Federal do Amazonas (UFAM)\\
+Av. Rodrigo Octávio 6200, Coroado I -- CEP 69080-900 -- Manaus -- AM -- Brasil
+\email{\{pereira.guilherme, luiggy.alves, vithor.vitorio\}@icomp.ufam.edu.br}
+}
+
 \begin{document}
-\begin{center}
-{\Large\bfseries Programação com threads}\\[4pt]
-Universidade Federal do Amazonas · Instituto de Computação\\
-Sistemas Operacionais · Trabalho Prático 2 · 2026/2\\
-Professor João Marcos Bastos Cavalcanti\\[4pt]
-\textbf{Equipe}\\
-@@EQUIPE@@
-\end{center}
-\section*{Objetivo e desenho do experimento}
+
+\maketitle
+
+\section{Objetivo e desenho do experimento}
+Este relatório apresenta os experimentos do semestre 2026/2, sob orientação do professor João Marcos Bastos Cavalcanti.
+
 Quanto trabalho uma thread precisa receber para que sua criação compense? A primeira questão investiga essa pergunta com um produto escalar, no qual cada elemento requer duas leituras e uma multiplicação. A segunda aumenta a quantidade de cálculo por entrada ao multiplicar matrizes. A terceira muda a natureza do problema: enquanto uma página aguarda o download simulado, outra pode avançar em paralelo.
 
 \begin{center}\small
@@ -35,7 +58,7 @@ As próximas seções comparam as máquinas por questão. As tabelas detalhadas 
 
 @@RESULTADOS@@
 
-\section*{Fontes}
+\section{Fontes}
 Enunciado \texttt{SO\_TP2\_2026-2.pdf}, UFAM/IComp, fornecido pela equipe
 (requisitos, sugestão de aplicação e definição de aceleração). OpenAI Codex (IA), utilizado
 na implementação, na automatização dos experimentos e na redação. Tempos provenientes das

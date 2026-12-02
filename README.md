@@ -78,12 +78,12 @@ python3 scripts/relatorio.py
 tectonic relatorio.tex
 ```
 
-O primeiro comando gera o fonte a partir de `scripts/modelo.tex` e dos CSVs. O segundo compila o PDF com Tectonic.
+O primeiro comando gera o fonte a partir de `scripts/modelo.tex` e dos CSVs. O segundo compila o PDF com Tectonic usando o arquivo de estilo incluído na raiz. [Modelo SBC distribuído pelo SBGames](https://www.sbgames.org/arquivos/Template_SBC/template-latex/)
 
 Para gerar um novo pacote a partir da raiz após completar a identificação e as coletas:
 
 ```sh
-zip -FS -r TP2-web-crawler.zip Makefile README.md equipe.txt src scripts/*.py scripts/modelo.tex resultados/*.csv relatorio.tex relatorio.pdf
+zip -FS -r TP2-web-crawler.zip Makefile README.md equipe.txt sbc-template.sty src scripts/*.py scripts/modelo.tex resultados/*.csv relatorio.tex relatorio.pdf
 ```
 
 O enunciado solicita aprovação prévia do tema pelo professor e envio pelo ColabWeb por um integrante da equipe.

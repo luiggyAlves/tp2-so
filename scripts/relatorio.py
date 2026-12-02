@@ -40,17 +40,17 @@ def grafico(ns, tempos):
 
 
 tarefas = [
-    ("produto", "Questão 1 — Produto escalar", "Em vetores curtos há poucas multiplicações para amortizar a criação das threads. Nos maiores, todos os trabalhadores precisam ler dois vetores, o que pode limitar o ganho pela largura de banda de memória."),
-    ("matrizes", "Questão 2 — Multiplicação de matrizes", "Dobrar a ordem multiplica por oito o número de produtos. A maior carga por trabalhador ajuda a amortizar a criação das threads nas entradas grandes."),
-    ("crawler", "Questão 3 — Web crawler", "Enquanto um trabalhador espera o download simulado, outros podem esperar por páginas diferentes. A aceleração mede a sobreposição dessas esperas e inclui o custo de criar trabalhadores a cada nível."),
+    ("produto", "Questão 1 --- Produto escalar", "Em vetores curtos há poucas multiplicações para amortizar a criação das threads. Nos maiores, todos os trabalhadores precisam ler dois vetores, o que pode limitar o ganho pela largura de banda de memória."),
+    ("matrizes", "Questão 2 --- Multiplicação de matrizes", "Dobrar a ordem multiplica por oito o número de produtos. A maior carga por trabalhador ajuda a amortizar a criação das threads nas entradas grandes."),
+    ("crawler", "Questão 3 --- Web crawler", "Enquanto um trabalhador espera o download simulado, outros podem esperar por páginas diferentes. A aceleração mede a sobreposição dessas esperas e inclui o custo de criar trabalhadores a cada nível."),
 ]
 partes = []
 for (nome, cpus, sistema), grupos in dados.items():
     for tarefa, titulo, comentario in tarefas:
         tempos = {(n, p): median(v) for (t, n, p), v in grupos.items() if t == tarefa}
         ns = sorted({n for n, p in tempos})
-        partes.extend([r"\clearpage", rf"\section*{{{titulo}}}",
-                       rf"{latex(nome)} · {cpus} CPUs lógicas", rf"\par\small {latex(sistema)}\normalsize"])
+        partes.extend([r"\clearpage", rf"\subsection{{{titulo}}}",
+                       rf"{latex(nome)}, {cpus} CPUs lógicas", rf"\par\small {latex(sistema)}\normalsize"])
         if len(ns) > 1:
             partes.append(grafico(ns, tempos))
         for aceleracao in (False, True):
@@ -80,7 +80,7 @@ explicacoes = {
 for tarefa, titulo, _ in tarefas:
     tamanhos = sorted({n for t, n, p in dados[maquinas[0]] if t == tarefa})
     n = tamanhos[-1]
-    partes.extend([r"\clearpage", rf"\section*{{{titulo}}}"])
+    partes.extend([r"\clearpage", rf"\section{{{titulo}}}"])
     if tarefa == "produto":
         partes.append(f"A avaliação reúne {amostras} amostras de {len(maquinas)} computadores. "
                       "Cada máquina executou a versão sequencial e as versões com 1, 2, 4 e 8 threads.\n")
@@ -131,7 +131,7 @@ for tarefa, titulo, _ in tarefas:
     else:
         partes.append("Os downloads simulados liberam a CPU durante a espera. Assim, uma aceleração alta nessa tarefa mede sobretudo quantas esperas podem ocorrer ao mesmo tempo.")
 
-partes.extend([r"\clearpage", r"\section*{Variação entre rodadas e conclusões}",
+partes.extend([r"\clearpage", r"\section{Variação entre rodadas e conclusões}",
                "A tabela abaixo mostra as cinco rodadas da maior entrada de cada tarefa com oito threads por meio de três estatísticas. O mínimo e o máximo delimitam a variação observada; a mediana é o valor usado nas comparações.",
                r"\begin{center}\small\begin{tabular}{llrrr}\toprule",
                r"Tarefa & Máquina & Mínimo (ms) & Mediana (ms) & Máximo (ms) \\\midrule"])
@@ -141,7 +141,7 @@ for tarefa, titulo, _ in tarefas:
         v = dados[m][tarefa, n, 8]
         partes.append(rf"{tarefa.capitalize()} & {latex(m[0].split(' (')[0])} & {numero(min(v), 3)} & {numero(median(v), 3)} & {numero(max(v), 3)} \\")
 partes.extend([r"\bottomrule\end{tabular}\end{center}",
-               "Quando duas medianas são próximas, a amplitude das rodadas ajuda a avaliar a diferença. O intervalo mínimo–máximo descreve exclusivamente as cinco execuções observadas. Determinar a significância de diferenças pequenas exigiria mais repetições e controle das condições de execução."])
+               "Quando duas medianas são próximas, a amplitude das rodadas ajuda a avaliar a diferença. O intervalo mínimo--máximo descreve exclusivamente as cinco execuções observadas. Determinar a significância de diferenças pequenas exigiria mais repetições e controle das condições de execução."])
 if len(maquinas) >= 2:
     por_tempo = sorted(maquinas, key=lambda m: median(dados[m]["crawler", 63, 8]))
     pares = zip(por_tempo, por_tempo[1:])
@@ -155,9 +155,10 @@ if len(maquinas) >= 2:
 partes.append(r"\par\textbf{Conclusão.} O produto escalar oferece pouco cálculo por elemento: nos vetores curtos, a execução direta termina antes de o custo de distribuir o trabalho se pagar. Nas matrizes grandes, o crescimento cúbico da carga torna a divisão por linhas mais vantajosa. No crawler, a vantagem vem de atender outras páginas durante a espera; a própria largura de cada nível limita o paralelismo disponível.")
 partes.append(r"\par As contagens de CPUs lógicas descrevem os recursos disponíveis. O experimento limita o programa a oito trabalhadores em todas as máquinas, inclusive nas que têm mais CPUs lógicas. Os CSVs identificam macOS no M5 e Linux via WSL2 no Acer e no Intel. A comparação entre máquinas reúne, portanto, diferenças de hardware e ambiente. Isolar a contribuição de cada fator exigiria controlá-los em novas coletas.")
 partes.append(r"\par\textbf{Dados detalhados.} As páginas seguintes mostram as medianas e as acelerações para todas as configurações, inclusive aquelas em que criar mais trabalhadores aumentou o tempo.")
-partes.extend(detalhes)
+partes.extend([r"\clearpage", r"\section{Resultados detalhados por máquina}"])
+partes.extend(detalhes[1:])
 
 modelo = (base / "scripts/modelo.tex").read_text(encoding="utf-8")
 equipe = (base / "equipe.txt").read_text(encoding="utf-8").splitlines()
-relatorio = modelo.replace("@@RESULTADOS@@", "\n".join(partes)).replace("@@EQUIPE@@", r"\\".join(map(latex, equipe)))
+relatorio = modelo.replace("@@RESULTADOS@@", "\n".join(partes)).replace("@@EQUIPE@@", r",\\".join(", ".join(map(latex, equipe[i:i+2])) for i in range(0, len(equipe), 2)))
 (base / "relatorio.tex").write_text(relatorio, encoding="utf-8")
