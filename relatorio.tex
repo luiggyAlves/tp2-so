@@ -13,36 +13,107 @@ Professor João Marcos Bastos Cavalcanti\\[4pt]
 \textbf{Equipe}\\
 Identificação dos integrantes pendente.
 \end{center}
-\section*{Desenho dos experimentos}
-Os seis executáveis em C++17 compartilham a mesma entrada determinística e o mesmo núcleo
-de cálculo em cada par. O executável sequencial chama o núcleo diretamente. A versão com
-pthreads cria e aguarda os trabalhadores dentro da região cronometrada. Esse custo também
-entra no tempo da versão com uma única thread.
+\section*{Objetivo e desenho do experimento}
+Quanto trabalho uma thread precisa receber para que sua criação compense? A primeira questão investiga essa pergunta com um produto escalar, no qual cada elemento requer duas leituras e uma multiplicação. A segunda aumenta a quantidade de cálculo por entrada ao multiplicar matrizes. A terceira muda a natureza do problema: enquanto uma página aguarda o download simulado, outra pode avançar em paralelo.
 
-No produto escalar, cada trabalhador acumula os produtos de um trecho contíguo dos vetores.
-Após as junções, o programa soma as parcelas em 64 bits. Na multiplicação de matrizes quadradas,
-cada trabalhador escreve em linhas exclusivas de C. A ordem i, k, j percorre linhas contíguas
-de B e C no laço interno. Ambas as divisões usam limites proporcionais que incluem as sobras.
+\begin{center}\small
+\begin{tabular}{lll}\toprule
+Questão & Entrada variada & Resultado conferido \\\midrule
+1. Produto escalar & 10 mil a 10 milhões de elementos & Soma dos produtos \\
+2. Matrizes quadradas & Ordens 64, 128, 256, 512 e 768 & Soma ponderada das células \\
+3. Web crawler & 63 páginas, espera de 3 ms por página & Total de páginas visitadas \\
+\bottomrule\end{tabular}
+\end{center}
 
-O crawler inicia em /p/0 e segue os links de documentos HTML mantidos em memória.
-Dois links levam aos filhos quando eles existem, um volta à raiz e outro repete o primeiro filho.
-A busca em largura marca destinos na descoberta. Em cada nível, um contador atômico entrega a próxima
-página a um trabalhador. Após as junções, o coordenador incorpora os links descobertos.
-Assim, ciclos e links repetidos não geram novos downloads. O primeiro nível só tem uma página,
-o que limita a concorrência mesmo com vários trabalhadores disponíveis.
+Cada par de executáveis usa a mesma entrada determinística e o mesmo núcleo de cálculo em C++17. A versão sequencial chama esse núcleo diretamente. A versão paralela cria e aguarda os trabalhadores com pthreads, inclusive quando o usuário pede uma única thread. A comparação entre essas duas colunas ajuda a dimensionar o custo de iniciar e reunir os trabalhadores.
 
-O comando iniciar exibe o instante, o identificador do trabalhador no nível e a página ao
-iniciar o download e ao concluir a extração. Os intervalos sobrepostos mostram a concorrência.
-Na comparação de desempenho, os logs ficam desligados e cada uma das 63 páginas tem espera
-simulada de 3 ms. A busca mede também as junções e a deduplicação.
+\textbf{Protocolo de medição.} O Makefile usa otimização \texttt{-O3}. Para cada tamanho, o script embaralha a ordem das cinco versões em cada rodada e inicia um processo por execução. A primeira rodada serve de aquecimento. As cinco seguintes fornecem as amostras da configuração. O relógio monotônico mede o tempo decorrido após a preparação das entradas. A redução das parcelas do produto escalar entra no tempo; a soma de verificação das matrizes é calculada depois. No crawler entram as esperas, a extração dos links, as junções e a deduplicação. A coleta desliga a impressão de eventos.
 
-Compilação com -O3. Cada configuração teve uma rodada de aquecimento e cinco medições
-em processos separados, com ordem das versões embaralhada a cada rodada. O relógio monotônico
-mede, em milissegundos fracionários, o processamento após a preparação das entradas. As tabelas mostram a mediana em ms.
-A aceleração é a mediana sequencial dividida pela mediana paralela para o mesmo tamanho e máquina.
-Valores abaixo de 1 indicam que o sequencial terminou antes. Cada resultado foi conferido
-contra as outras versões (produto, soma de verificação ponderada da matriz ou total de páginas).
+\textbf{Leitura das tabelas.} O tempo informado é a mediana, o terceiro valor das cinco amostras em ordem crescente. Menor tempo significa conclusão mais rápida. Para a mesma máquina e a mesma entrada, a aceleração é $S_p=T_s/T_p$, em que $T_s$ e $T_p$ são as medianas sequencial e paralela com $p$ threads. Uma aceleração de 2 equivale à metade do tempo; abaixo de 1, criar threads aumentou o tempo mediano. Os cálculos usam as amostras antes do arredondamento.
 
+As próximas seções comparam as máquinas por questão. As tabelas detalhadas ao final permitem consultar cada tamanho de entrada e cada contagem de threads. Nos gráficos das questões 1 e 2, ambos os eixos são logarítmicos: distâncias iguais representam fatores iguais. A curva mais baixa corresponde à versão mais rápida naquele tamanho.
+
+\clearpage
+\section*{Questão 1 — Produto escalar}
+A avaliação reúne 825 amostras de 3 computadores. Cada máquina executou a versão sequencial e as versões com 1, 2, 4 e 8 threads.
+
+O programa divide os índices em trechos contíguos. Cada trabalhador lê os dois vetores, acumula uma soma local e grava uma única parcela. O coordenador soma as parcelas após as junções. Para um vetor curto, o custo de criar os trabalhadores pode exceder o tempo de percorrer todo o vetor. À medida que a entrada cresce, há mais produtos por thread, mas todas continuam a disputar o acesso à memória.
+\begin{center}\small
+Maior entrada ($n=10000000$). Tempos medianos em ms.
+\par\begin{tabular}{lrrrrr}\toprule
+Máquina (CPUs lógicas) & Sequencial & 4 threads & 8 threads & $S_8$ & $T_4/T_8$ \\\midrule
+Acer Aspire A315-23G (8) & 8,621 & 6,851 & 5,564 & 1,55 & 1,23 \\
+Apple M5 (10) & 0,990 & 1,007 & 0,816 & 1,21 & 1,23 \\
+Intel Core i5-12500H (16) & 6,299 & 3,930 & 3,861 & 1,63 & 1,02 \\
+\bottomrule\end{tabular}\end{center}
+$S_8$ compara oito threads ao sequencial. A última coluna mede o ganho adicional ao passar de quatro para oito threads. Um valor próximo de 1 indica pouca mudança entre essas duas configurações.
+\begin{center}\small Primeiro tamanho testado com vantagem paralela
+\par\begin{tabular}{lrrrr}\toprule
+Máquina & $n$ & Melhor $p$ nesse $n$ & Seq. (ms) & Paralelo (ms) \\\midrule
+Acer Aspire A315-23G & 5000000 & 4 & 6,2656 & 3,4934 \\
+Apple M5 & 5000000 & 8 & 0,4794 & 0,3717 \\
+Intel Core i5-12500H & 5000000 & 4 & 3,1351 & 1,9463 \\
+\bottomrule\end{tabular}\end{center}
+Esta tabela identifica a primeira entrada da amostra em que alguma versão paralela ficou à frente do sequencial. Entre dois tamanhos testados, o ponto exato de transição permanece desconhecido.
+\par\textbf{Comparação.} Na maior entrada com oito threads, o menor tempo mediano ocorreu no Apple M5. A maior aceleração em relação ao próprio sequencial ocorreu no Intel Core i5-12500H.
+Nesse último caso, dividir 6,299 ms por 3,861 ms dá 1,63$\times$. O primeiro resultado identifica quem terminou antes; o segundo quantifica a economia em relação ao ponto de partida de cada máquina.
+\clearpage
+\section*{Questão 2 — Multiplicação de matrizes}
+Cada trabalhador recebe linhas exclusivas de $C$ e calcula os produtos correspondentes de $A$ e $B$. A ordem dos laços $i,k,j$ permite percorrer linhas contíguas de $B$ e $C$ e reutilizar o mesmo elemento de $A$. Dobrar a ordem multiplica por oito o número de produtos. Isso dá a cada thread mais trabalho para amortizar a criação e a junção, sem exigir travas para escrever nas células de saída.
+\begin{center}\small
+Maior entrada ($n=768$). Tempos medianos em ms.
+\par\begin{tabular}{lrrrrr}\toprule
+Máquina (CPUs lógicas) & Sequencial & 4 threads & 8 threads & $S_8$ & $T_4/T_8$ \\\midrule
+Acer Aspire A315-23G (8) & 341,968 & 139,314 & 135,166 & 2,53 & 1,03 \\
+Apple M5 (10) & 28,906 & 8,339 & 5,866 & 4,93 & 1,42 \\
+Intel Core i5-12500H (16) & 99,189 & 35,566 & 22,949 & 4,32 & 1,55 \\
+\bottomrule\end{tabular}\end{center}
+$S_8$ compara oito threads ao sequencial. A última coluna mede o ganho adicional ao passar de quatro para oito threads. Um valor próximo de 1 indica pouca mudança entre essas duas configurações.
+\begin{center}\small Primeiro tamanho testado com vantagem paralela
+\par\begin{tabular}{lrrrr}\toprule
+Máquina & $n$ & Melhor $p$ nesse $n$ & Seq. (ms) & Paralelo (ms) \\\midrule
+Acer Aspire A315-23G & 128 & 4 & 1,5757 & 1,4038 \\
+Apple M5 & 128 & 4 & 0,1000 & 0,0750 \\
+Intel Core i5-12500H & 256 & 8 & 3,9112 & 1,4193 \\
+\bottomrule\end{tabular}\end{center}
+Esta tabela identifica a primeira entrada da amostra em que alguma versão paralela ficou à frente do sequencial. Entre dois tamanhos testados, o ponto exato de transição permanece desconhecido.
+\par\textbf{Comparação.} Na maior entrada com oito threads, o menor tempo mediano ocorreu no Apple M5. A maior aceleração em relação ao próprio sequencial ocorreu no Apple M5.
+Ao dobrar a equipe de quatro para oito threads, a redução do tempo foi de 3,0\% no Acer Aspire A315-23G, 29,7\% no Apple M5, 35,5\% no Intel Core i5-12500H. A divisão por linhas foi a mesma nas três máquinas. Diferenças de cache, memória e escalonamento são explicações possíveis; a coleta mediu apenas o tempo decorrido.
+\clearpage
+\section*{Questão 3 — Web crawler}
+O crawler parte de \texttt{/p/0} e percorre o site em largura. Um contador atômico distribui as páginas da camada atual. Após as junções, o coordenador reúne os links e marca os destinos recém-descobertos. Links repetidos e retornos à raiz não geram uma segunda visita. Na demonstração interativa, o comando \texttt{iniciar} mostra o instante e o trabalhador de cada início e fim de download. Dois inícios antes do primeiro término tornam visível a sobreposição.
+\begin{center}\small
+Maior entrada ($n=63$). Tempos medianos em ms.
+\par\begin{tabular}{lrrrrr}\toprule
+Máquina (CPUs lógicas) & Sequencial & 4 threads & 8 threads & $S_8$ & $T_4/T_8$ \\\midrule
+Acer Aspire A315-23G (8) & 201,128 & 59,114 & 38,298 & 5,25 & 1,54 \\
+Apple M5 (10) & 233,766 & 64,179 & 38,229 & 6,11 & 1,68 \\
+Intel Core i5-12500H (16) & 199,824 & 56,238 & 34,821 & 5,74 & 1,62 \\
+\bottomrule\end{tabular}\end{center}
+$S_8$ compara oito threads ao sequencial. A última coluna mede o ganho adicional ao passar de quatro para oito threads. Um valor próximo de 1 indica pouca mudança entre essas duas configurações.
+\par\textbf{Quanto da espera pode ser sobreposto?} As 63 páginas se distribuem em seis níveis de 1, 2, 4, 8, 16 e 32 páginas. Em série, a espera nominal soma $63 \times 3 = 189$ ms. Com oito trabalhadores e distribuição ideal, cada nível exige respectivamente 1, 1, 1, 1, 2 e 4 lotes. Os dez lotes somam 30 ms de espera nominal. As primeiras camadas deixam trabalhadores ociosos e o próximo nível só começa após a junção. A diferença entre 30 ms e a mediana observada inclui escalonamento, espera efetiva do temporizador e processamento das páginas.
+\par\textbf{Comparação.} Na maior entrada com oito threads, o menor tempo mediano ocorreu no Intel Core i5-12500H. A maior aceleração em relação ao próprio sequencial ocorreu no Apple M5.
+Os downloads simulados liberam a CPU durante a espera. Assim, uma aceleração alta nessa tarefa mede sobretudo quantas esperas podem ocorrer ao mesmo tempo.
+\clearpage
+\section*{Variação entre rodadas e conclusões}
+A tabela abaixo mostra as cinco rodadas da maior entrada de cada tarefa com oito threads por meio de três estatísticas. O mínimo e o máximo delimitam a variação observada; a mediana é o valor usado nas comparações.
+\begin{center}\small\begin{tabular}{llrrr}\toprule
+Tarefa & Máquina & Mínimo (ms) & Mediana (ms) & Máximo (ms) \\\midrule
+Produto & Acer Aspire A315-23G & 4,822 & 5,564 & 7,031 \\
+Produto & Apple M5 & 0,803 & 0,816 & 0,823 \\
+Produto & Intel Core i5-12500H & 3,434 & 3,861 & 4,417 \\
+Matrizes & Acer Aspire A315-23G & 108,703 & 135,166 & 154,621 \\
+Matrizes & Apple M5 & 5,836 & 5,866 & 6,210 \\
+Matrizes & Intel Core i5-12500H & 19,525 & 22,949 & 24,565 \\
+Crawler & Acer Aspire A315-23G & 37,497 & 38,298 & 42,188 \\
+Crawler & Apple M5 & 37,102 & 38,229 & 38,408 \\
+Crawler & Intel Core i5-12500H & 32,922 & 34,821 & 37,556 \\
+\bottomrule\end{tabular}\end{center}
+Quando duas medianas são próximas, a amplitude das rodadas ajuda a avaliar a diferença. O intervalo mínimo–máximo descreve exclusivamente as cinco execuções observadas. Determinar a significância de diferenças pequenas exigiria mais repetições e controle das condições de execução.
+No crawler, as medianas do Apple M5 e do Acer Aspire A315-23G (AMD Ryzen 7 3700U) diferem em 0,069 ms, e os intervalos observados se sobrepõem. Por isso, a ordem das medianas merece cautela ao comparar essas máquinas.
+\par\textbf{Conclusão.} O produto escalar oferece pouco cálculo por elemento: nos vetores curtos, a execução direta termina antes de o custo de distribuir o trabalho se pagar. Nas matrizes grandes, o crescimento cúbico da carga torna a divisão por linhas mais vantajosa. No crawler, a vantagem vem de atender outras páginas durante a espera; a própria largura de cada nível limita o paralelismo disponível.
+\par As contagens de CPUs lógicas descrevem os recursos disponíveis. O experimento limita o programa a oito trabalhadores em todas as máquinas, inclusive nas que têm mais CPUs lógicas. Os CSVs identificam macOS no M5 e Linux via WSL2 no Acer e no Intel. A comparação entre máquinas reúne, portanto, diferenças de hardware e ambiente. Isolar a contribuição de cada fator exigiria controlá-los em novas coletas.
+\par\textbf{Dados detalhados.} As páginas seguintes mostram as medianas e as acelerações para todas as configurações, inclusive aquelas em que criar mais trabalhadores aumentou o tempo.
 \clearpage
 \section*{Questão 1 — Produto escalar}
 Apple M5 · 10 CPUs lógicas
@@ -274,35 +345,6 @@ $n$ & Sequencial & 1 thread & 2 threads & 4 threads & 8 threads \\\midrule
 63 & 1,00 & 1,00 & 1,89 & 3,55 & 5,74 \\
 \bottomrule\end{tabular}\end{center}
 Para $n = 63$, a melhor configuração paralela usou 8 threads, com aceleração de 5,74$\times$. Enquanto um trabalhador espera o download simulado, outros podem esperar por páginas diferentes. A aceleração mede a sobreposição dessas esperas e inclui o custo de criar trabalhadores a cada nível.
-\clearpage
-\section*{Comparação entre computadores}
-As 825 medições abrangem 3 computadores. As tabelas comparam a maior entrada de cada tarefa em duas configurações comuns a todas as máquinas. A aceleração usa o sequencial da própria máquina como referência.
-\subsection*{Produto escalar (n = 10000000)}
-\begin{center}\small\begin{tabular}{lrrrr}\toprule
-Máquina & CPUs lógicas & Seq. (ms) & 8 threads (ms) & Aceleração \\\midrule
-Acer Aspire A315-23G & 8 & 8,621 & 5,564 & 1,55$\times$ \\
-Apple M5 & 10 & 0,990 & 0,816 & 1,21$\times$ \\
-Intel Core i5-12500H & 16 & 6,299 & 3,861 & 1,63$\times$ \\
-\bottomrule\end{tabular}\end{center}
-Com oito threads, Apple M5 teve o menor tempo (0,82 ms). A maior aceleração foi de 1,63$\times$ em Intel Core i5-12500H.
-\subsection*{Multiplicação de matrizes (n = 768)}
-\begin{center}\small\begin{tabular}{lrrrr}\toprule
-Máquina & CPUs lógicas & Seq. (ms) & 8 threads (ms) & Aceleração \\\midrule
-Acer Aspire A315-23G & 8 & 341,968 & 135,166 & 2,53$\times$ \\
-Apple M5 & 10 & 28,906 & 5,866 & 4,93$\times$ \\
-Intel Core i5-12500H & 16 & 99,189 & 22,949 & 4,32$\times$ \\
-\bottomrule\end{tabular}\end{center}
-Com oito threads, Apple M5 teve o menor tempo (5,87 ms). A maior aceleração foi de 4,93$\times$ em Apple M5.
-\subsection*{Web crawler (n = 63)}
-\begin{center}\small\begin{tabular}{lrrrr}\toprule
-Máquina & CPUs lógicas & Seq. (ms) & 8 threads (ms) & Aceleração \\\midrule
-Acer Aspire A315-23G & 8 & 201,128 & 38,298 & 5,25$\times$ \\
-Apple M5 & 10 & 233,766 & 38,229 & 6,11$\times$ \\
-Intel Core i5-12500H & 16 & 199,824 & 34,821 & 5,74$\times$ \\
-\bottomrule\end{tabular}\end{center}
-Com oito threads, Intel Core i5-12500H teve o menor tempo (34,82 ms). A maior aceleração foi de 6,11$\times$ em Apple M5.
-A sobreposição das esperas de 3 ms por página contribui para o ganho do crawler. Um tempo sequencial mais alto também aumenta a aceleração quando os tempos paralelos são próximos.
-As medições comparam os computadores como um todo. Isolar o efeito da contagem de CPUs exigiria controlar também a arquitetura, a memória e o ambiente de execução.
 
 \section*{Fontes}
 Enunciado \texttt{SO\_TP2\_2026-2.pdf}, UFAM/IComp, fornecido pela equipe

@@ -13,35 +13,25 @@ Professor João Marcos Bastos Cavalcanti\\[4pt]
 \textbf{Equipe}\\
 @@EQUIPE@@
 \end{center}
-\section*{Desenho dos experimentos}
-Os seis executáveis em C++17 compartilham a mesma entrada determinística e o mesmo núcleo
-de cálculo em cada par. O executável sequencial chama o núcleo diretamente. A versão com
-pthreads cria e aguarda os trabalhadores dentro da região cronometrada. Esse custo também
-entra no tempo da versão com uma única thread.
+\section*{Objetivo e desenho do experimento}
+Quanto trabalho uma thread precisa receber para que sua criação compense? A primeira questão investiga essa pergunta com um produto escalar, no qual cada elemento requer duas leituras e uma multiplicação. A segunda aumenta a quantidade de cálculo por entrada ao multiplicar matrizes. A terceira muda a natureza do problema: enquanto uma página aguarda o download simulado, outra pode avançar em paralelo.
 
-No produto escalar, cada trabalhador acumula os produtos de um trecho contíguo dos vetores.
-Após as junções, o programa soma as parcelas em 64 bits. Na multiplicação de matrizes quadradas,
-cada trabalhador escreve em linhas exclusivas de C. A ordem i, k, j percorre linhas contíguas
-de B e C no laço interno. Ambas as divisões usam limites proporcionais que incluem as sobras.
+\begin{center}\small
+\begin{tabular}{lll}\toprule
+Questão & Entrada variada & Resultado conferido \\\midrule
+1. Produto escalar & 10 mil a 10 milhões de elementos & Soma dos produtos \\
+2. Matrizes quadradas & Ordens 64, 128, 256, 512 e 768 & Soma ponderada das células \\
+3. Web crawler & 63 páginas, espera de 3 ms por página & Total de páginas visitadas \\
+\bottomrule\end{tabular}
+\end{center}
 
-O crawler inicia em /p/0 e segue os links de documentos HTML mantidos em memória.
-Dois links levam aos filhos quando eles existem, um volta à raiz e outro repete o primeiro filho.
-A busca em largura marca destinos na descoberta. Em cada nível, um contador atômico entrega a próxima
-página a um trabalhador. Após as junções, o coordenador incorpora os links descobertos.
-Assim, ciclos e links repetidos não geram novos downloads. O primeiro nível só tem uma página,
-o que limita a concorrência mesmo com vários trabalhadores disponíveis.
+Cada par de executáveis usa a mesma entrada determinística e o mesmo núcleo de cálculo em C++17. A versão sequencial chama esse núcleo diretamente. A versão paralela cria e aguarda os trabalhadores com pthreads, inclusive quando o usuário pede uma única thread. A comparação entre essas duas colunas ajuda a dimensionar o custo de iniciar e reunir os trabalhadores.
 
-O comando iniciar exibe o instante, o identificador do trabalhador no nível e a página ao
-iniciar o download e ao concluir a extração. Os intervalos sobrepostos mostram a concorrência.
-Na comparação de desempenho, os logs ficam desligados e cada uma das 63 páginas tem espera
-simulada de 3 ms. A busca mede também as junções e a deduplicação.
+\textbf{Protocolo de medição.} O Makefile usa otimização \texttt{-O3}. Para cada tamanho, o script embaralha a ordem das cinco versões em cada rodada e inicia um processo por execução. A primeira rodada serve de aquecimento. As cinco seguintes fornecem as amostras da configuração. O relógio monotônico mede o tempo decorrido após a preparação das entradas. A redução das parcelas do produto escalar entra no tempo; a soma de verificação das matrizes é calculada depois. No crawler entram as esperas, a extração dos links, as junções e a deduplicação. A coleta desliga a impressão de eventos.
 
-Compilação com -O3. Cada configuração teve uma rodada de aquecimento e cinco medições
-em processos separados, com ordem das versões embaralhada a cada rodada. O relógio monotônico
-mede, em milissegundos fracionários, o processamento após a preparação das entradas. As tabelas mostram a mediana em ms.
-A aceleração é a mediana sequencial dividida pela mediana paralela para o mesmo tamanho e máquina.
-Valores abaixo de 1 indicam que o sequencial terminou antes. Cada resultado foi conferido
-contra as outras versões (produto, soma de verificação ponderada da matriz ou total de páginas).
+\textbf{Leitura das tabelas.} O tempo informado é a mediana, o terceiro valor das cinco amostras em ordem crescente. Menor tempo significa conclusão mais rápida. Para a mesma máquina e a mesma entrada, a aceleração é $S_p=T_s/T_p$, em que $T_s$ e $T_p$ são as medianas sequencial e paralela com $p$ threads. Uma aceleração de 2 equivale à metade do tempo; abaixo de 1, criar threads aumentou o tempo mediano. Os cálculos usam as amostras antes do arredondamento.
+
+As próximas seções comparam as máquinas por questão. As tabelas detalhadas ao final permitem consultar cada tamanho de entrada e cada contagem de threads. Nos gráficos das questões 1 e 2, ambos os eixos são logarítmicos: distâncias iguais representam fatores iguais. A curva mais baixa corresponde à versão mais rápida naquele tamanho.
 
 @@RESULTADOS@@
 
