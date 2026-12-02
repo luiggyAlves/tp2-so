@@ -42,12 +42,12 @@ for tarefa, tamanhos in casos.items():
                     raise ValueError(f"Resultado divergente em {comando}")
                 if rodada:
                     linhas.append([args.maquina, args.cpus, platform.platform(), tarefa,
-                                   n, p, rodada, campos["segundos"], valor])
+                                   n, p, rodada, campos["milissegundos"], valor])
 
 args.saida.parent.mkdir(parents=True, exist_ok=True)
 with args.saida.open("x", newline="") as arquivo:
-    writer = csv.writer(arquivo)
+    writer = csv.writer(arquivo, lineterminator="\n")
     writer.writerow(["maquina", "cpus", "sistema", "tarefa", "n", "threads", "rodada",
-                     "segundos", "resultado"])
+                     "milissegundos", "resultado"])
     writer.writerows(linhas)
 print(f"{len(linhas)} amostras em {args.saida}")

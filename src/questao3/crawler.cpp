@@ -2,7 +2,6 @@
 #include <array>
 #include <atomic>
 #include <mutex>
-#include <sstream>
 #include <thread>
 
 // Site simulado: árvore binária com links de retorno e links repetidos.
@@ -23,6 +22,18 @@ struct Visita {
     int total = 0;
 };
 
+Visita extrair_links(const std::string& html) {
+    Visita visita;
+    const std::string prefixo = "href=\"/p/";
+    size_t pos = 0;
+    while ((pos = html.find(prefixo, pos)) != std::string::npos) {
+        pos += prefixo.size();
+        std::from_chars(html.data()+pos, html.data()+html.size(),
+                        visita.links[visita.total++]);
+    }
+    return visita;
+}
+
 void rastrear(int n, int atraso, int p, bool log) {
     auto paginas = site(n);
     std::vector<bool> descoberta(n);
@@ -34,7 +45,7 @@ void rastrear(int n, int atraso, int p, bool log) {
     auto mostrar = [&](int id, const char* evento, int pagina) {
         if (!log) return;
         std::lock_guard<std::mutex> trava(tela);
-        std::cout << std::fixed << std::setprecision(2) << segundos(inicio)*1000 << " ms | "
+        std::cout << std::fixed << std::setprecision(2) << milissegundos(inicio) << " ms | "
                   << (PARALELO ? "thread " : "sequencial ") << id << " | " << evento
                   << " /p/" << pagina << std::endl;
     };
@@ -46,15 +57,7 @@ void rastrear(int n, int atraso, int p, bool log) {
                 int pagina = camada[i];
                 mostrar(id, "iniciou download", pagina);
                 std::this_thread::sleep_for(std::chrono::milliseconds(atraso));
-                const auto& html = paginas[pagina];
-                const std::string prefixo = "href=\"/p/";
-                size_t pos = 0;
-                while ((pos = html.find(prefixo, pos)) != std::string::npos) {
-                    pos += prefixo.size();
-                    auto& visita = extraidos[i];
-                    std::from_chars(html.data()+pos, html.data()+html.size(),
-                                    visita.links[visita.total++]);
-                }
+                extraidos[i] = extrair_links(paginas[pagina]);
                 mostrar(id, "extraiu links de", pagina);
             }
         });
@@ -70,7 +73,7 @@ void rastrear(int n, int atraso, int p, bool log) {
             }
     }
     std::cout << std::defaultfloat;
-    resultado(segundos(inicio), visitadas);
+    resultado(milissegundos(inicio), visitadas);
 }
 
 int main(int argc, char** argv) try {

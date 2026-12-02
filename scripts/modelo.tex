@@ -1,0 +1,53 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{booktabs,pgfplots}
+\pgfplotsset{compat=1.17}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\begin{document}
+\begin{center}
+{\Large\bfseries Programação com threads}\\[4pt]
+Universidade Federal do Amazonas · Instituto de Computação\\
+Sistemas Operacionais · Trabalho Prático 2 · 2026/2\\
+Professor João Marcos Bastos Cavalcanti\\[4pt]
+\textbf{Equipe}\\
+@@EQUIPE@@
+\end{center}
+\section*{Desenho dos experimentos}
+Os seis executáveis em C++17 compartilham a mesma entrada determinística e o mesmo núcleo
+de cálculo em cada par. O executável sequencial chama o núcleo diretamente. A versão com
+pthreads cria e aguarda os trabalhadores dentro da região cronometrada. Esse custo também
+entra no tempo da versão com uma única thread.
+
+No produto escalar, cada trabalhador acumula os produtos de um trecho contíguo dos vetores.
+Após as junções, o programa soma as parcelas em 64 bits. Na multiplicação de matrizes quadradas,
+cada trabalhador escreve em linhas exclusivas de C. A ordem i, k, j percorre linhas contíguas
+de B e C no laço interno. Ambas as divisões usam limites proporcionais que incluem as sobras.
+
+O crawler inicia em /p/0 e segue os links de documentos HTML mantidos em memória.
+Dois links levam aos filhos quando eles existem, um volta à raiz e outro repete o primeiro filho.
+A busca em largura marca destinos na descoberta. Em cada nível, um contador atômico entrega a próxima
+página a um trabalhador. Após as junções, o coordenador incorpora os links descobertos.
+Assim, ciclos e links repetidos não geram novos downloads. O primeiro nível só tem uma página,
+o que limita a concorrência mesmo com vários trabalhadores disponíveis.
+
+O comando iniciar exibe o instante, o identificador do trabalhador no nível e a página ao
+iniciar o download e ao concluir a extração. Os intervalos sobrepostos mostram a concorrência.
+Na comparação de desempenho, os logs ficam desligados e cada uma das 63 páginas tem espera
+simulada de 3 ms. A busca mede também as junções e a deduplicação.
+
+Compilação com -O3. Cada configuração teve uma rodada de aquecimento e cinco medições
+em processos separados, com ordem das versões embaralhada a cada rodada. O relógio monotônico
+mede, em milissegundos fracionários, o processamento após a preparação das entradas. As tabelas mostram a mediana em ms.
+A aceleração é a mediana sequencial dividida pela mediana paralela para o mesmo tamanho e máquina.
+Valores abaixo de 1 indicam que o sequencial terminou antes. Cada resultado foi conferido
+contra as outras versões (produto, soma de verificação ponderada da matriz ou total de páginas).
+
+@@RESULTADOS@@
+
+\section*{Fontes}
+Enunciado \texttt{SO\_TP2\_2026-2.pdf}, UFAM/IComp, fornecido pela equipe
+(requisitos, sugestão de aplicação e definição de aceleração). OpenAI Codex (IA), utilizado
+na implementação, na automatização dos experimentos e na redação. Tempos provenientes das
+execuções registradas nos arquivos CSV do projeto.
+\end{document}

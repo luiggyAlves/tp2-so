@@ -13,8 +13,8 @@
 #include <vector>
 
 using Relogio = std::chrono::steady_clock;
-inline double segundos(Relogio::time_point inicio) {
-    return std::chrono::duration<double>(Relogio::now() - inicio).count();
+inline double milissegundos(Relogio::time_point inicio) {
+    return std::chrono::duration<double, std::milli>(Relogio::now() - inicio).count();
 }
 inline int inteiro(const std::string& s, int minimo, int maximo) {
     int n = 0;
@@ -56,5 +56,5 @@ inline int parametros(int argc, char** argv, const char* unidade, int limite, in
     return inteiro(argv[1], 1, limite);
 }
 inline void resultado(double tempo, int64_t valor) {
-    std::cout << std::setprecision(10) << "segundos=" << tempo << " resultado=" << valor << '\n';
+    std::cout << std::setprecision(10) << "milissegundos=" << tempo << " resultado=" << valor << '\n';
 }

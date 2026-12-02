@@ -1,0 +1,128 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{booktabs,pgfplots}
+\pgfplotsset{compat=1.17}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\begin{document}
+\begin{center}
+{\Large\bfseries Programação com threads}\\[4pt]
+Universidade Federal do Amazonas · Instituto de Computação\\
+Sistemas Operacionais · Trabalho Prático 2 · 2026/2\\
+Professor João Marcos Bastos Cavalcanti\\[4pt]
+\textbf{Equipe}\\
+Identificação dos integrantes pendente.
+\end{center}
+\section*{Desenho dos experimentos}
+Os seis executáveis em C++17 compartilham a mesma entrada determinística e o mesmo núcleo
+de cálculo em cada par. O executável sequencial chama o núcleo diretamente. A versão com
+pthreads cria e aguarda os trabalhadores dentro da região cronometrada. Esse custo também
+entra no tempo da versão com uma única thread.
+
+No produto escalar, cada trabalhador acumula os produtos de um trecho contíguo dos vetores.
+Após as junções, o programa soma as parcelas em 64 bits. Na multiplicação de matrizes quadradas,
+cada trabalhador escreve em linhas exclusivas de C. A ordem i, k, j percorre linhas contíguas
+de B e C no laço interno. Ambas as divisões usam limites proporcionais que incluem as sobras.
+
+O crawler inicia em /p/0 e segue os links de documentos HTML mantidos em memória.
+Dois links levam aos filhos quando eles existem, um volta à raiz e outro repete o primeiro filho.
+A busca em largura marca destinos na descoberta. Em cada nível, um contador atômico entrega a próxima
+página a um trabalhador. Após as junções, o coordenador incorpora os links descobertos.
+Assim, ciclos e links repetidos não geram novos downloads. O primeiro nível só tem uma página,
+o que limita a concorrência mesmo com vários trabalhadores disponíveis.
+
+O comando iniciar exibe o instante, o identificador do trabalhador no nível e a página ao
+iniciar o download e ao concluir a extração. Os intervalos sobrepostos mostram a concorrência.
+Na comparação de desempenho, os logs ficam desligados e cada uma das 63 páginas tem espera
+simulada de 3 ms. A busca mede também as junções e a deduplicação.
+
+Compilação com -O3. Cada configuração teve uma rodada de aquecimento e cinco medições
+em processos separados, com ordem das versões embaralhada a cada rodada. O relógio monotônico
+mede, em milissegundos fracionários, o processamento após a preparação das entradas. As tabelas mostram a mediana em ms.
+A aceleração é a mediana sequencial dividida pela mediana paralela para o mesmo tamanho e máquina.
+Valores abaixo de 1 indicam que o sequencial terminou antes. Cada resultado foi conferido
+contra as outras versões (produto, soma de verificação ponderada da matriz ou total de páginas).
+
+\clearpage
+\section*{Questão 1 — Produto escalar}
+Apple M5 · 10 CPUs lógicas · macOS-27.2.1-arm64-arm-64bit-Mach-O
+\begin{center}\begin{tikzpicture}
+\begin{loglogaxis}[width=.88\linewidth,height=6cm,grid=major,xlabel={Tamanho da entrada ($n$)},ylabel={Mediana (ms)},legend pos=north west]
+\addplot[blue,mark=*] coordinates {(10000,0.000875) (100000,0.007666) (1000000,0.074042) (5000000,0.479417) (10000000,0.990458)};\addlegendentry{Sequencial}
+\addplot[orange,mark=square*] coordinates {(10000,0.03575) (100000,0.062666) (1000000,0.106292) (5000000,0.508375) (10000000,1.006791)};\addlegendentry{4 threads}
+\end{loglogaxis}\end{tikzpicture}\end{center}
+\begin{center}
+Tempo mediano (ms)
+\par\smallskip\begin{tabular}{r*{5}{r}}\toprule
+$n$ & Sequencial & 1 thread & 2 threads & 4 threads & 8 threads \\\midrule
+10000 & 0,0009 & 0,0227 & 0,0312 & 0,0357 & 0,0682 \\
+100000 & 0,0077 & 0,0280 & 0,0358 & 0,0627 & 0,0619 \\
+1000000 & 0,0740 & 0,0910 & 0,0833 & 0,1063 & 0,1080 \\
+5000000 & 0,4794 & 0,5022 & 0,5030 & 0,5084 & 0,3717 \\
+10000000 & 0,9905 & 1,0306 & 1,0050 & 1,0068 & 0,8163 \\
+\bottomrule\end{tabular}\end{center}
+\begin{center}
+Aceleração em relação ao sequencial
+\par\smallskip\begin{tabular}{r*{5}{r}}\toprule
+$n$ & Sequencial & 1 thread & 2 threads & 4 threads & 8 threads \\\midrule
+10000 & 1,00 & 0,04 & 0,03 & 0,02 & 0,01 \\
+100000 & 1,00 & 0,27 & 0,21 & 0,12 & 0,12 \\
+1000000 & 1,00 & 0,81 & 0,89 & 0,70 & 0,69 \\
+5000000 & 1,00 & 0,95 & 0,95 & 0,94 & 1,29 \\
+10000000 & 1,00 & 0,96 & 0,99 & 0,98 & 1,21 \\
+\bottomrule\end{tabular}\end{center}
+Para $n = 10000000$, a melhor configuração paralela usou 8 threads, com aceleração de 1,21$\times$. Em vetores curtos há poucas multiplicações para amortizar a criação das threads. Nos maiores, todos os trabalhadores precisam ler dois vetores, o que pode limitar o ganho pela largura de banda de memória.
+\clearpage
+\section*{Questão 2 — Multiplicação de matrizes}
+Apple M5 · 10 CPUs lógicas · macOS-27.2.1-arm64-arm-64bit-Mach-O
+\begin{center}\begin{tikzpicture}
+\begin{loglogaxis}[width=.88\linewidth,height=6cm,grid=major,xlabel={Tamanho da entrada ($n$)},ylabel={Mediana (ms)},legend pos=north west]
+\addplot[blue,mark=*] coordinates {(64,0.025541) (128,0.099958) (256,1.0225) (512,8.665792) (768,28.906334)};\addlegendentry{Sequencial}
+\addplot[orange,mark=square*] coordinates {(64,0.063125) (128,0.075042) (256,0.362) (512,2.333375) (768,8.339292)};\addlegendentry{4 threads}
+\end{loglogaxis}\end{tikzpicture}\end{center}
+\begin{center}
+Tempo mediano (ms)
+\par\smallskip\begin{tabular}{r*{5}{r}}\toprule
+$n$ & Sequencial & 1 thread & 2 threads & 4 threads & 8 threads \\\midrule
+64 & 0,0255 & 0,0506 & 0,0403 & 0,0631 & 0,0755 \\
+128 & 0,1000 & 0,1203 & 0,0794 & 0,0750 & 0,0990 \\
+256 & 1,0225 & 1,0436 & 0,5362 & 0,3620 & 0,3172 \\
+512 & 8,6658 & 8,6542 & 4,3637 & 2,3334 & 1,7711 \\
+768 & 28,9063 & 29,6159 & 14,9103 & 8,3393 & 5,8659 \\
+\bottomrule\end{tabular}\end{center}
+\begin{center}
+Aceleração em relação ao sequencial
+\par\smallskip\begin{tabular}{r*{5}{r}}\toprule
+$n$ & Sequencial & 1 thread & 2 threads & 4 threads & 8 threads \\\midrule
+64 & 1,00 & 0,50 & 0,63 & 0,40 & 0,34 \\
+128 & 1,00 & 0,83 & 1,26 & 1,33 & 1,01 \\
+256 & 1,00 & 0,98 & 1,91 & 2,82 & 3,22 \\
+512 & 1,00 & 1,00 & 1,99 & 3,71 & 4,89 \\
+768 & 1,00 & 0,98 & 1,94 & 3,47 & 4,93 \\
+\bottomrule\end{tabular}\end{center}
+Para $n = 768$, a melhor configuração paralela usou 8 threads, com aceleração de 4,93$\times$. Dobrar a ordem multiplica por oito o número de produtos. A maior carga por trabalhador ajuda a amortizar a criação das threads nas entradas grandes.
+\clearpage
+\section*{Questão 3 — Web crawler}
+Apple M5 · 10 CPUs lógicas · macOS-27.2.1-arm64-arm-64bit-Mach-O
+\begin{center}
+Tempo mediano (ms)
+\par\smallskip\begin{tabular}{r*{5}{r}}\toprule
+$n$ & Sequencial & 1 thread & 2 threads & 4 threads & 8 threads \\\midrule
+63 & 233,7658 & 233,6262 & 119,3388 & 64,1785 & 38,2290 \\
+\bottomrule\end{tabular}\end{center}
+\begin{center}
+Aceleração em relação ao sequencial
+\par\smallskip\begin{tabular}{r*{5}{r}}\toprule
+$n$ & Sequencial & 1 thread & 2 threads & 4 threads & 8 threads \\\midrule
+63 & 1,00 & 1,00 & 1,96 & 3,64 & 6,11 \\
+\bottomrule\end{tabular}\end{center}
+Para $n = 63$, a melhor configuração paralela usou 8 threads, com aceleração de 6,11$\times$. Enquanto um trabalhador espera o download simulado, outros podem esperar por páginas diferentes. A aceleração mede a sobreposição dessas esperas e inclui o custo de criar trabalhadores a cada nível.
+\section*{Comparação entre computadores}
+A coleta disponível ainda não cobre três computadores com contagens distintas de CPUs. As variações de threads na mesma máquina medem a escalabilidade local. A conclusão sobre diferenças entre computadores depende das coletas restantes.
+
+\section*{Fontes}
+Enunciado \texttt{SO\_TP2\_2026-2.pdf}, UFAM/IComp, fornecido pela equipe
+(requisitos, sugestão de aplicação e definição de aceleração). OpenAI Codex (IA), utilizado
+na implementação, na automatização dos experimentos e na redação. Tempos provenientes das
+execuções registradas nos arquivos CSV do projeto.
+\end{document}
