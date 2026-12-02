@@ -37,7 +37,7 @@ Av. Rodrigo Octávio 6200, Coroado I -- CEP 69080-900 -- Manaus -- AM -- Brasil
 \section{Objetivo e desenho do experimento}
 Este relatório apresenta os experimentos do semestre 2026/2, sob orientação do professor João Marcos Bastos Cavalcanti.
 
-Quanto trabalho uma thread precisa receber para que sua criação compense? A primeira questão investiga essa pergunta com um produto escalar, no qual cada elemento requer duas leituras e uma multiplicação. A segunda aumenta a quantidade de cálculo por entrada ao multiplicar matrizes. A terceira muda a natureza do problema: enquanto uma página aguarda o download simulado, outra pode avançar em paralelo.
+O impacto do custo de criação de threads é avaliado em três tarefas. A primeira questão utiliza um produto escalar, no qual cada elemento requer duas leituras e uma multiplicação. A segunda aumenta a quantidade de cálculo por entrada por meio da multiplicação de matrizes. A terceira altera a natureza do problema: durante a espera por um download simulado, outras páginas podem avançar em paralelo.
 
 \begin{center}\small
 \begin{tabular}{lll}\toprule
@@ -114,7 +114,7 @@ Apple M5 (10) & 233,766 & 64,179 & 38,229 & 6,11 & 1,68 \\
 Intel Core i5-12500H (16) & 199,824 & 56,238 & 34,821 & 5,74 & 1,62 \\
 \bottomrule\end{tabular}\end{center}
 $S_8$ compara oito threads ao sequencial. A última coluna mede o ganho adicional ao passar de quatro para oito threads. Um valor próximo de 1 indica pouca mudança entre essas duas configurações.
-\par\textbf{Quanto da espera pode ser sobreposto?} As 63 páginas se distribuem em seis níveis de 1, 2, 4, 8, 16 e 32 páginas. Em série, a espera nominal soma $63 \times 3 = 189$ ms. Com oito trabalhadores e distribuição ideal, cada nível exige respectivamente 1, 1, 1, 1, 2 e 4 lotes. Os dez lotes somam 30 ms de espera nominal. As primeiras camadas deixam trabalhadores ociosos e o próximo nível só começa após a junção. A diferença entre 30 ms e a mediana observada inclui escalonamento, espera efetiva do temporizador e processamento das páginas.
+\par\textbf{Sobreposição da espera.} As 63 páginas se distribuem em seis níveis de 1, 2, 4, 8, 16 e 32 páginas. Em série, a espera nominal soma $63 \times 3 = 189$ ms. Com oito trabalhadores e distribuição ideal, cada nível exige respectivamente 1, 1, 1, 1, 2 e 4 lotes. Os dez lotes somam 30 ms de espera nominal. As primeiras camadas deixam trabalhadores ociosos e o próximo nível só começa após a junção. A diferença entre 30 ms e a mediana observada inclui escalonamento, espera efetiva do temporizador e processamento das páginas.
 \par\textbf{Comparação.} Na maior entrada com oito threads, o menor tempo mediano ocorreu no Intel Core i5-12500H. A maior aceleração em relação ao próprio sequencial ocorreu no Apple M5.
 Os downloads simulados liberam a CPU durante a espera. Assim, uma aceleração alta nessa tarefa mede sobretudo quantas esperas podem ocorrer ao mesmo tempo.
 \clearpage
@@ -214,7 +214,7 @@ Aceleração em relação ao sequencial
 $n$ & Sequencial & 1 thread & 2 threads & 4 threads & 8 threads \\\midrule
 63 & 1,00 & 1,00 & 1,96 & 3,64 & 6,11 \\
 \bottomrule\end{tabular}\end{center}
-Para $n = 63$, a melhor configuração paralela usou 8 threads, com aceleração de 6,11$\times$. Enquanto um trabalhador espera o download simulado, outros podem esperar por páginas diferentes. A aceleração mede a sobreposição dessas esperas e inclui o custo de criar trabalhadores a cada nível.
+Para $n = 63$, a melhor configuração paralela usou 8 threads, com aceleração de 6,11$\times$. Durante a espera pelo download simulado, é possível aguardar outras páginas em paralelo. A aceleração mede a sobreposição dessas esperas e inclui o custo de criar trabalhadores a cada nível.
 \clearpage
 \subsection{Questão 1 --- Produto escalar}
 Acer Aspire A315-23G (AMD Ryzen 7 3700U), 8 CPUs lógicas
@@ -291,7 +291,7 @@ Aceleração em relação ao sequencial
 $n$ & Sequencial & 1 thread & 2 threads & 4 threads & 8 threads \\\midrule
 63 & 1,00 & 0,98 & 1,92 & 3,40 & 5,25 \\
 \bottomrule\end{tabular}\end{center}
-Para $n = 63$, a melhor configuração paralela usou 8 threads, com aceleração de 5,25$\times$. Enquanto um trabalhador espera o download simulado, outros podem esperar por páginas diferentes. A aceleração mede a sobreposição dessas esperas e inclui o custo de criar trabalhadores a cada nível.
+Para $n = 63$, a melhor configuração paralela usou 8 threads, com aceleração de 5,25$\times$. Durante a espera pelo download simulado, é possível aguardar outras páginas em paralelo. A aceleração mede a sobreposição dessas esperas e inclui o custo de criar trabalhadores a cada nível.
 \clearpage
 \subsection{Questão 1 --- Produto escalar}
 Intel Core i5-12500H, 16 CPUs lógicas
@@ -368,7 +368,7 @@ Aceleração em relação ao sequencial
 $n$ & Sequencial & 1 thread & 2 threads & 4 threads & 8 threads \\\midrule
 63 & 1,00 & 1,00 & 1,89 & 3,55 & 5,74 \\
 \bottomrule\end{tabular}\end{center}
-Para $n = 63$, a melhor configuração paralela usou 8 threads, com aceleração de 5,74$\times$. Enquanto um trabalhador espera o download simulado, outros podem esperar por páginas diferentes. A aceleração mede a sobreposição dessas esperas e inclui o custo de criar trabalhadores a cada nível.
+Para $n = 63$, a melhor configuração paralela usou 8 threads, com aceleração de 5,74$\times$. Durante a espera pelo download simulado, é possível aguardar outras páginas em paralelo. A aceleração mede a sobreposição dessas esperas e inclui o custo de criar trabalhadores a cada nível.
 
 \section{Fontes}
 Enunciado \texttt{SO\_TP2\_2026-2.pdf}, UFAM/IComp, fornecido pela equipe

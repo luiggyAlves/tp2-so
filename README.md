@@ -83,7 +83,7 @@ O primeiro comando gera o fonte a partir de `scripts/modelo.tex` e dos CSVs. O s
 Para gerar um novo pacote a partir da raiz após completar a identificação e as coletas:
 
 ```sh
-zip -FS -r TP2-web-crawler.zip Makefile README.md equipe.txt sbc-template.sty src scripts/*.py scripts/modelo.tex resultados/*.csv relatorio.tex relatorio.pdf
+zip -FS -r TP2_GuilhermePereira_LuiggyAlves_VithorVitorio.zip Makefile README.md equipe.txt sbc-template.sty src scripts/*.py scripts/modelo.tex resultados/*.csv relatorio.tex relatorio.pdf
 ```
 
 O enunciado solicita aprovação prévia do tema pelo professor e envio pelo ColabWeb por um integrante da equipe.
